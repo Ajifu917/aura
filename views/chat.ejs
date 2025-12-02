@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat - Aura</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>✨</h1>
+        <nav>
+            <a href="/" data-i18n="nav.feed">🏠 Feed</a>
+            <a href="/profile/<%= session.username %>">👤 <%= session.username %></a>
+            <a href="/chat" data-i18n="nav.chat">💬 Chat</a>
+            <select id="languageSelector">
+                <option value="id">🇮🇩 Bahasa</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+            <a href="/logout" data-i18n="nav.logout">🚪 Logout</a>
+        </nav>
+    </header>
+    
+    <div class="chat-container">
+        <div class="conversations-list">
+            <h3 data-i18n="chat.title">💬 Messages</h3>
+            <div id="conversationsList"></div>
+        </div>
+        
+        <div class="chat-window">
+            <div id="chatHeader" class="chat-header" style="display:none;">
+                <h2 id="chatTitle"></h2>
+            </div>
+            <div id="messagesArea" class="messages-area"></div>
+            <div id="chatInput" class="chat-input" style="display:none;">
+                <input type="text" id="messageInput" data-i18n="chat.typeMessage" placeholder="Tulis pesan...">
+                <button id="sendBtn" data-i18n="chat.send">Kirim</button>
+            </div>
+            <div id="selectChat" class="select-chat" style="text-align: center; padding: 40px; color: #999;">
+                <p data-i18n="chat.selectChat">📱 Pilih percakapan untuk mulai chatting</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/language.js"></script>
+    <script src="/js/chat.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initLanguage().then(() => {
+                initChat();
+                
+                // Auto-open chat if other_user_id is provided
+                <% if (other_user_id) { %>
+                    setTimeout(() => {
+                        openChat('<%= other_user_id %>', '<%= other_username %>');
+                    }, 500);
+                <% } %>
+                
+                document.getElementById('sendBtn').addEventListener('click', sendMessage);
+                document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') sendMessage();
+                });
+            });
+        });
+    </script>
+</body>
+</html>

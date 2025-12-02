@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aura - Feed</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>✨</h1>
+        <div class="search-box">
+            <input type="text" id="searchInput" data-i18n="search.placeholder" placeholder="🔍 Search users..." autocomplete="off">
+            <div id="searchResults" class="search-results"></div>
+        </div>
+        <nav>
+            <a href="/" data-i18n="nav.feed">🏠 Feed</a>
+            <a href="/profile/<%= session.username %>">👤 <%= session.username %></a>
+            <a href="/chat" data-i18n="nav.chat">💬 Chat</a>
+            <a href="/suggestions" data-i18n="nav.suggestions">👥 Suggestions</a>
+            <select id="languageSelector">
+                <option value="id">🇮🇩 Bahasa</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+            <div class="nav-notif">
+                <button id="notifBell" class="notif-bell">🔔 <span id="notifCount" class="notif-badge" style="display:none;">0</span></button>
+                <div id="notifPanel" class="notif-panel" style="display:none;">
+                    <div class="notif-header">
+                        <h3 data-i18n="notifications.title">📬 Notifications</h3>
+                        <button onclick="closeNotifPanel()" class="notif-close">✕</button>
+                    </div>
+                    <div id="notifList" class="notif-list"></div>
+                </div>
+            </div>
+            <a href="/logout" data-i18n="nav.logout">🚪 Logout</a>
+        </nav>
+    </header>
+    
+    <div class="main-feed">
+        <!-- Post Form with AI -->
+        <div class="post-form">
+            <div class="post-input-wrapper">
+                <div class="avatar"></div>
+                <textarea id="postContent" data-i18n="dashboard.whatOnMind" placeholder="What's on your mind, <%= session.username %>?" required></textarea>
+            </div>
+            <div id="mediaPreview" class="media-preview" style="display:none; margin-top: 10px;">
+                <img id="previewImg" style="max-width: 200px; border-radius: 8px; display:none;">
+                <video id="previewVideo" style="max-width: 200px; border-radius: 8px; display:none;" controls></video>
+                <button type="button" id="removeMediaBtn" class="btn-small" style="margin-top: 5px;">✕ Remove</button>
+            </div>
+            <div class="post-actions">
+                <label class="media-upload-label" title="Upload foto/video max 150MB">📸/🎥 Media</label>
+                <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none;">
+                <button type="button" id="aiSuggestBtn" class="ai-btn" data-i18n="dashboard.aiSuggest" title="AI akan improve postmu">✨ AI Suggest</button>
+                <button type="button" id="postBtn" class="submit" data-i18n="dashboard.post">📝 Post</button>
+            </div>
+        </div>
+        
+        <div id="feed"></div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3 data-i18n="delete.title">Hapus Postingan?</h3>
+            <p data-i18n="delete.confirm">Postingan yang dihapus tidak bisa dikembalikan.</p>
+            <div class="modal-actions">
+                <button id="cancelBtn" class="btn-cancel" data-i18n="delete.cancel">Batal</button>
+                <button id="confirmBtn" class="btn-confirm" data-i18n="delete.delete">Hapus</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/language.js"></script>
+    <script src="/js/app.js"></script>
+    <script>initLanguage();</script>
+</body>
+</html>

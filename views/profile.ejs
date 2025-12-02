@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= profile_user.username %> - Aura</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>✨</h1>
+        <nav>
+            <a href="/">🏠 Feed</a>
+            <a href="/profile/<%= profile_user.username %>">👤 <%= profile_user.username %></a>
+            <a href="/chat">💬 Chat</a>
+            <select id="languageSelector">
+                <option value="id">🇮🇩 Bahasa</option>
+                <option value="en">🇬🇧 English</option>
+            </select>
+            <a href="/logout">🚪 Logout</a>
+        </nav>
+    </header>
+    
+    <div class="main-feed">
+        <div class="profile-card">
+            <div class="profile-picture-section">
+                <img id="profilePicture" src="<%= profile_user.profile_picture || '//via.placeholder.com/150' %>" alt="Profile" class="profile-picture">
+                <% if (profile_user.isOwnProfile) { %>
+                    <button id="editPictureBtn" class="edit-pic-btn">📷 Change</button>
+                <% } %>
+            </div>
+            
+            <div class="profile-header">
+                <h2><%= profile_user.username %></h2>
+                <div class="profile-actions">
+                    <% if (profile_user.isOwnProfile) { %>
+                        <button id="editProfileBtn" class="edit-btn">✏️ Edit Profile</button>
+                    <% } else { %>
+                        <button id="followBtn" class="follow-btn <%= profile_user.isFollowing ? 'following' : '' %>">
+                            <%= profile_user.isFollowing ? '✓ Following' : '+ Follow' %>
+                        </button>
+                        <a href="/chat/<%= profile_user.id %>" class="chat-btn">💬 Chat</a>
+                    <% } %>
+                </div>
+            </div>
+            
+            <p class="profile-email">📧 <%= profile_user.email %></p>
+            <p class="profile-bio" id="bioDisplay"><%= profile_user.bio || 'No bio yet' %></p>
+            
+            <div class="profile-stats">
+                <div class="stat">
+                    <strong><%= profile_user.followers %></strong>
+                    <span>Followers</span>
+                </div>
+                <div class="stat">
+                    <strong><%= profile_user.following %></strong>
+                    <span>Following</span>
+                </div>
+            </div>
+            
+            <p class="profile-date">📅 Joined <%= new Date(profile_user.created_at).toLocaleDateString() %></p>
+        </div>
+        
+        <div id="userPosts"></div>
+    </div>
+    
+    <!-- Edit Profile Modal -->
+    <% if (profile_user.isOwnProfile) { %>
+    <div id="editModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h2>✏️ Edit Profile</h2>
+            <form id="editForm">
+                <input type="text" id="editUsername" placeholder="Username" value="<%= profile_user.username %>" required>
+                <textarea id="editBio" placeholder="Bio" maxlength="200"><%= profile_user.bio || '' %></textarea>
+                <div class="bio-counter"><span id="bioCount">0</span>/200</div>
+                <label class="file-input">
+                    📷 Upload Photo
+                    <input type="file" id="editPicture" accept="image/*">
+                </label>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-confirm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <input type="file" id="hiddenPictureInput" accept="image/*" style="display:none;">
+    <% } %>
+    
+    <script src="/js/language.js"></script>
+    <script>
+        initLanguage();
+        
+        const userId = '<%= profile_user.id %>';
+        const username = '<%= profile_user.username %>';
+        const isOwnProfile = <%= profile_user.isOwnProfile %>;
+        
+        if (isOwnProfile) {
+            document.getElementById('editProfileBtn')?.addEventListener('click', () => {
+                document.getElementById('editModal').style.display = 'flex';
+            });
+            
+            document.getElementById('editPictureBtn')?.addEventListener('click', () => {
+                document.getElementById('hiddenPictureInput').click();
+            });
+            
+            document.getElementById('hiddenPictureInput')?.addEventListener('change', (e) => {
+                if (e.target.files[0]) document.getElementById('editPicture').files = e.target.files;
+            });
+            
+            document.getElementById('editBio')?.addEventListener('input', (e) => {
+                document.getElementById('bioCount').textContent = e.target.value.length;
+            });
+            
+            document.getElementById('editForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData();
+                formData.append('username', document.getElementById('editUsername').value);
+                formData.append('bio', document.getElementById('editBio').value);
+                if (document.getElementById('editPicture').files[0]) {
+                    formData.append('profile_picture', document.getElementById('editPicture').files[0]);
+                }
+                
+                try {
+                    const res = await fetch('/api/profile/edit', { method: 'POST', credentials: 'include', body: formData });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.profile_picture) document.getElementById('profilePicture').src = data.profile_picture;
+                        document.getElementById('bioDisplay').textContent = document.getElementById('editBio').value || 'No bio yet';
+                        closeEditModal();
+                        setTimeout(() => location.reload(), 500);
+                    }
+                } catch (err) {
+                    alert('Failed to update profile');
+                }
+            });
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+        
+        const followBtn = document.getElementById('followBtn');
+        if (followBtn) {
+            followBtn.addEventListener('click', async () => {
+                try {
+                    const res = await fetch(`/api/follow/${userId}`, { method: 'POST' });
+                    const data = await res.json();
+                    followBtn.textContent = data.following ? '✓ Following' : '+ Follow';
+                    followBtn.classList.toggle('following', data.following);
+                } catch (err) {
+                    alert('Follow failed');
+                }
+            });
+        }
+        
+        async function loadUserPosts() {
+            const res = await fetch(`/api/user-posts/${username}`);
+            const posts = await res.json();
+            
+            const container = document.getElementById('userPosts');
+            container.innerHTML = '';
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 20px;">No posts yet</p>';
+                return;
+            }
+            
+            for (const post of posts) {
+                const commentsRes = await fetch(`/api/comments/${post.id}`);
+                const comments = await commentsRes.json();
+                
+                const postEl = document.createElement('div');
+                postEl.className = 'post';
+                
+                const timeAgo = getTimeAgo(post.created_at);
+                
+                postEl.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-user">
+                            <div class="avatar"></div>
+                            <div>
+                                <strong>${post.username}</strong>
+                                <div class="time">${timeAgo}</div>
+                            </div>
+                        </div>
+                        ${post.is_own ? `<button class="delete-btn" onclick="deletePost('${post.id}')">🗑️</button>` : ''}
+                    </div>
+                    
+                    <div class="post-content">${post.content}</div>
+                    
+                    <div class="post-actions">
+                        <span class="action like-btn ${post.liked ? 'liked' : ''}" data-post="${post.id}">
+                            ${post.liked ? '❤️' : '🤍'} <span>${post.likes_count}</span>
+                        </span>
+                        <span class="action comment-btn" data-post="${post.id}">
+                            💬 Comment
+                        </span>
+                        <span class="action ai-reply-btn" data-post="${post.id}">
+                            🤖 AI Reply
+                        </span>
+                    </div>
+                    
+                    <div class="comments" id="comments-${post.id}">
+                        ${comments.map(c => `
+                            <div class="comment">
+                                <div class="comment-avatar"></div>
+                                <div class="comment-body">
+                                    <div class="comment-author">${c.username}</div>
+                                    <div class="comment-text">${c.content}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                        
+                        <div class="comment-form">
+                            <input type="text" placeholder="Write a comment..." data-post="${post.id}" class="comment-input">
+                            <button class="comment-submit" data-post="${post.id}">Post</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(postEl);
+            }
+            
+            setupEventListeners();
+        }
+        
+        function getTimeAgo(date) {
+            const now = new Date();
+            const then = new Date(date);
+            const diff = Math.floor((now - then) / 1000);
+            if (diff < 60) return 'now';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            return `${Math.floor(diff / 86400)}d ago`;
+        }
+        
+        function setupEventListeners() {
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const postId = btn.dataset.post;
+                    const res = await fetch(`/api/like/${postId}`, { method: 'POST' });
+                    const data = await res.json();
+                    btn.textContent = `${data.liked ? '❤️' : '🤍'} ${data.likes}`;
+                    btn.classList.toggle('liked', data.liked);
+                });
+            });
+            
+            document.querySelectorAll('.comment-submit').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const postId = btn.dataset.post;
+                    const input = document.querySelector(`input[data-post="${postId}"]`);
+                    if (!input.value.trim()) return;
+                    const formData = new FormData();
+                    formData.append('content', input.value);
+                    await fetch(`/api/comment/${postId}`, { method: 'POST', body: formData });
+                    input.value = '';
+                    loadUserPosts();
+                });
+            });
+        }
+        
+        function deletePost(postId) {
+            if (confirm('Delete this post?')) {
+                fetch(`/api/post/${postId}`, { method: 'DELETE' }).then(() => loadUserPosts());
+            }
+        }
+        
+        loadUserPosts();
+    </script>
+</body>
+</html>

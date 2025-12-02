@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "feed": "🏠 Feed",
+    "profile": "👤 Profile",
+    "chat": "💬 Chat",
+    "suggestions": "👥 Suggestions",
+    "logout": "🚪 Logout"
+  },
+  "dashboard": {
+    "whatOnMind": "What's on your mind?",
+    "aiSuggest": "✨ AI Suggest",
+    "post": "📝 Post",
+    "noPosts": "📝 No posts yet",
+    "beFirst": "Be the first to post!",
+    "reply": "💬 Reply",
+    "aiReply": "🤖 AI Reply"
+  },
+  "chat": {
+    "title": "💬 Messages",
+    "selectChat": "📱 Select a conversation to start chatting",
+    "typeMessage": "Type a message...",
+    "send": "Send",
+    "noMessages": "📭 No messages"
+  },
+  "profile": {
+    "following": "✓ Following",
+    "follow": "+",
+    "followers": "Followers",
+    "following_count": "Following",
+    "posts": "Posts"
+  },
+  "notifications": {
+    "title": "📬 Notifications",
+    "noNotifications": "📭 No notifications"
+  },
+  "suggestions": {
+    "title": "👥 Friend Suggestions",
+    "follow": "+",
+    "following": "✓",
+    "noSuggestions": "No suggestions right now"
+  },
+  "search": {
+    "placeholder": "🔍 Search users..."
+  },
+  "delete": {
+    "title": "Delete Post?",
+    "confirm": "Deleted posts cannot be recovered.",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "comments": {
+    "placeholder": "Write a comment..."
+  },
+  "currency": {
+    "code": "USD",
+    "symbol": "$",
+    "name": "US Dollar"
+  }
+}

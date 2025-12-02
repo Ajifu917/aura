@@ -1,0 +1,59 @@
+{
+  "nav": {
+    "feed": "🏠 Feed",
+    "profile": "👤 Profil",
+    "chat": "💬 Chat",
+    "suggestions": "👥 Saran",
+    "logout": "🚪 Keluar"
+  },
+  "dashboard": {
+    "whatOnMind": "Ada apa di pikiranmu?",
+    "aiSuggest": "✨ AI Suggest",
+    "post": "📝 Posting",
+    "noPosts": "📝 Belum ada postingan",
+    "beFirst": "Jadilah yang pertama posting!",
+    "reply": "💬 Reply",
+    "aiReply": "🤖 AI Reply"
+  },
+  "chat": {
+    "title": "💬 Pesan",
+    "selectChat": "📱 Pilih percakapan untuk mulai chatting",
+    "typeMessage": "Tulis pesan...",
+    "send": "Kirim",
+    "noMessages": "📭 Tidak ada pesan"
+  },
+  "profile": {
+    "following": "✓ Mengikuti",
+    "follow": "+",
+    "followers": "Pengikut",
+    "following_count": "Mengikuti",
+    "posts": "Postingan"
+  },
+  "notifications": {
+    "title": "📬 Notifikasi",
+    "noNotifications": "📭 Tidak ada notifikasi"
+  },
+  "suggestions": {
+    "title": "👥 Saran Teman",
+    "follow": "+",
+    "following": "✓",
+    "noSuggestions": "Tidak ada saran saat ini"
+  },
+  "search": {
+    "placeholder": "🔍 Cari pengguna..."
+  },
+  "delete": {
+    "title": "Hapus Postingan?",
+    "confirm": "Postingan yang dihapus tidak bisa dikembalikan.",
+    "cancel": "Batal",
+    "delete": "Hapus"
+  },
+  "comments": {
+    "placeholder": "Tulis komentar..."
+  },
+  "currency": {
+    "code": "IDR",
+    "symbol": "Rp",
+    "name": "Rupiah Indonesia"
+  }
+}

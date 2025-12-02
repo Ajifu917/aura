@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Friend Suggestions - Aura</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>✨</h1>
+        <nav>
+            <a href="/">🏠 Feed</a>
+            <a href="/profile/<%= session.username %>">👤 <%= session.username %></a>
+            <a href="/chat">💬 Chat</a>
+            <a href="/suggestions">👥 Suggestions</a>
+            <a href="/logout">🚪 Logout</a>
+        </nav>
+    </header>
+    
+    <div class="main-feed">
+        <div style="padding: 20px;">
+            <h2>👥 Tambahkan Teman</h2>
+            <p style="color: #65676b; margin-bottom: 20px;">Temukan orang-orang baru untuk diikuti</p>
+        </div>
+        
+        <div id="suggestionsList"></div>
+    </div>
+    
+    <script>
+        async function loadSuggestions() {
+            try {
+                const res = await fetch('/api/suggestions', { credentials: 'include' });
+                if (!res.ok) return;
+                
+                const users = await res.json();
+                const list = document.getElementById('suggestionsList');
+                
+                if (!users || users.length === 0) {
+                    list.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">📭 Tidak ada saran teman</div>';
+                    return;
+                }
+                
+                list.innerHTML = users.map(u => `
+                    <div class="suggestion-card">
+                        <div class="sugg-avatar"></div>
+                        <div class="sugg-info">
+                            <a href="/profile/${u.username}" style="text-decoration: none;">
+                                <strong>${u.username}</strong>
+                            </a>
+                            <div class="sugg-email">${u.email}</div>
+                        </div>
+                        <button class="follow-btn" onclick="followUser('${u.id}', this)">+ Ikuti</button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Load suggestions error:', err);
+            }
+        }
+        
+        async function followUser(userId, btn) {
+            try {
+                const res = await fetch('/api/follow/' + userId, { method: 'POST', credentials: 'include' });
+                if (res.ok) {
+                    btn.textContent = '✓ Following';
+                    btn.classList.add('following');
+                    btn.disabled = true;
+                }
+            } catch (err) {
+                console.error('Follow error:', err);
+            }
+        }
+        
+        loadSuggestions();
+    </script>
+</body>
+</html>
